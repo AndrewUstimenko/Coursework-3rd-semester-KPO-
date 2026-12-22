@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Личный кабинет студента</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+            background: #f9f9f9;
+            color: #222;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+        }
+
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background: #eee;
+        }
+
+        td.left {
+            text-align: left;
+        }
+
+        a.btn {
+            padding: 6px 12px;
+            background: #0066cc;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="top-bar">
+        <div>
+            <h2>Личный кабинет: {{.Student.FullName}}</h2>
+            <p>Базовая стипендия: <strong>{{formatRub .BaseScholarship}} руб.</strong></p>
+        </div>
+        <a class="btn" href="/logout">Выйти</a>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Группа</th>
+                <th>ФИО</th>
+                <th>Бюджет</th>
+                <th>Зач. 1</th>
+                <th>Зач. 2</th>
+                <th>Зач. 3</th>
+                <th>Зач. 4</th>
+                <th>Зач. 5</th>
+                <th>Оц. 1</th>
+                <th>Оц. 2</th>
+                <th>Оц. 3</th>
+                <th>Оц. 4</th>
+                <th>Общ. работа</th>
+                <th>Стипендия (руб.)</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td>{{.Student.GroupNumber}}</td>
+                <td class="left">{{.Student.FullName}}</td>
+                <td>{{if .Student.IsBudget}}Да{{else}}Нет{{end}}</td>
+                <td>{{if .Student.Credit1}}+{{else}}-{{end}}</td>
+                <td>{{if .Student.Credit2}}+{{else}}-{{end}}</td>
+                <td>{{if .Student.Credit3}}+{{else}}-{{end}}</td>
+                <td>{{if .Student.Credit4}}+{{else}}-{{end}}</td>
+                <td>{{if .Student.Credit5}}+{{else}}-{{end}}</td>
+                <td>{{.Student.Grade1}}</td>
+                <td>{{.Student.Grade2}}</td>
+                <td>{{.Student.Grade3}}</td>
+                <td>{{.Student.Grade4}}</td>
+                <td>{{if .Student.SocialWork}}Да{{else}}Нет{{end}}</td>
+                <td><strong>{{formatRub .Student.ScholarshipCop}}</strong></td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+
+</html>

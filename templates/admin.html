@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Админ-панель — Управление стипендиями</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+            background: #f9f9f9;
+            color: #222;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .box {
+            background: #fff;
+            border: 1px solid #ccc;
+            padding: 12px;
+            margin-bottom: 16px;
+            border-radius: 4px;
+        }
+
+        .error {
+            background: #ffe6e6;
+            border: 1px solid #cc0000;
+            color: #900;
+            padding: 10px;
+            margin-bottom: 16px;
+            border-radius: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            font-size: 14px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 6px;
+            text-align: center;
+        }
+
+        th {
+            background: #eee;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 4px;
+        }
+
+        input[type="number"] {
+            width: 46px;
+            padding: 4px;
+            text-align: center;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            background: #0066cc;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .btn-save {
+            background: #2e7d32;
+            font-size: 15px;
+            padding: 8px 18px;
+        }
+
+        .btn-del {
+            background: #c62828;
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+
+        .pagination {
+            margin-top: 16px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .admin-manage {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="top-bar">
+        <h2>Панель администратора</h2>
+        <form action="/logout" method="POST">
+            <button class="btn" type="submit">Выйти</button>
+        </form>
+    </div>
+
+    {{if .ErrorMessage}}
+    <div class="error">{{.ErrorMessage}}</div>
+    {{end}}
+
+    <!-- Окошко изменения базовой стипендии -->
+    <div class="box">
+        <form action="/admin/base" method="POST">
+            <input type="hidden" name="page" value="{{.CurrentPage}}">
+            <label><strong>Базовая стипендия (руб.):</strong></label>
+            <input type="text" name="base_amount" value="{{formatRub .BaseScholarship}}" style="width: 120px;" required>
+            <button class="btn" type="submit">Сохранить ставку и пересчитать</button>
+        </form>
+    </div>
+
+    <!-- Форма добавления нового студента -->
+    <div class="box">
+        <strong>Добавить студента:</strong>
+        <form action="/admin/add" method="POST" style="margin-top: 8px;">
+            <input type="hidden" name="page" value="{{.CurrentPage}}">
+            Группа: <input type="text" name="group_number" style="width: 90px;" required>
+            ФИО: <input type="text" name="full_name" style="width: 220px;" required>
+            Пароль: <input type="password" name="password" required>
+            <label><input type="checkbox" name="is_budget" checked> Бюджет</label> |
+            Зачеты:
+            <label><input type="checkbox" name="credit1" checked> 1</label>
+            <label><input type="checkbox" name="credit2" checked> 2</label>
+            <label><input type="checkbox" name="credit3" checked> 3</label>
+            <label><input type="checkbox" name="credit4" checked> 4</label>
+            <label><input type="checkbox" name="credit5" checked> 5</label> |
+            Оценки:
+            <input type="number" name="grade1" min="0" max="10" value="0" required>
+            <input type="number" name="grade2" min="0" max="10" value="0" required>
+            <input type="number" name="grade3" min="0" max="10" value="0" required>
+            <input type="number" name="grade4" min="0" max="10" value="0" required> |
+            <label><input type="checkbox" name="social_work"> Общ. работа</label>
+            <button class="btn" type="submit">Добавить</button>
+        </form>
+    </div>
+
+    <!-- Общая форма массового обновления текущей страницы -->
+    <form action="/admin/update" method="POST">
+        <input type="hidden" name="page" value="{{.CurrentPage}}">
+
+        <div style="margin-bottom: 10px;">
+            <button class="btn btn-save" type="submit">Обновить</button>
+            <input type="hidden" name="sort" value="{{.SortBy}}">
+            <input type="hidden" name="order" value="{{.Order}}">
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>
+                        <a
+                            href="/admin?sort=group&order={{if eq .SortBy `group`}}{{if eq .Order `asc`}}desc{{else}}asc{{end}}{{else}}asc{{end}}">
+                            Группа {{if eq .SortBy `group`}}{{if eq .Order `asc`}}↑{{else}}↓{{end}}{{end}}
+                        </a>
+                    </th>
+                    <th>
+                        <a
+                            href="/admin?sort=name&order={{if eq .SortBy `name`}}{{if eq .Order `asc`}}desc{{else}}asc{{end}}{{else}}asc{{end}}">
+                            ФИО {{if eq .SortBy `name`}}{{if eq .Order `asc`}}↑{{else}}↓{{end}}{{end}}
+                        </a>
+                    </th>
+                    <th>Бюдж.</th>
+                    <th>З1</th>
+                    <th>З2</th>
+                    <th>З3</th>
+                    <th>З4</th>
+                    <th>З5</th>
+                    <th>Оц1</th>
+                    <th>Оц2</th>
+                    <th>Оц3</th>
+                    <th>Оц4</th>
+                    <th>Общ.</th>
+                    <th>
+                        <a
+                            href="/admin?sort=scholarship&order={{if eq .SortBy `scholarship`}}{{if eq .Order `desc`}}asc{{else}}desc{{end}}{{else}}desc{{end}}">
+                            Стипендия {{if eq .SortBy `scholarship`}}{{if eq .Order `asc`}}↑{{else}}↓{{end}}{{end}}
+                        </a>
+                    </th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Students}}
+                <tr>
+                    <td>
+                        <input type="hidden" name="ids" value="{{.ID}}">
+                        <input type="text" name="group_number_{{.ID}}" value="{{.GroupNumber}}" required>
+                    </td>
+                    <td><input type="text" name="full_name_{{.ID}}" value="{{.FullName}}" required></td>
+                    <td><input type="checkbox" name="is_budget_{{.ID}}" {{if .IsBudget}}checked{{end}}></td>
+                    <td><input type="checkbox" name="credit1_{{.ID}}" {{if .Credit1}}checked{{end}}></td>
+                    <td><input type="checkbox" name="credit2_{{.ID}}" {{if .Credit2}}checked{{end}}></td>
+                    <td><input type="checkbox" name="credit3_{{.ID}}" {{if .Credit3}}checked{{end}}></td>
+                    <td><input type="checkbox" name="credit4_{{.ID}}" {{if .Credit4}}checked{{end}}></td>
+                    <td><input type="checkbox" name="credit5_{{.ID}}" {{if .Credit5}}checked{{end}}></td>
+                    <td><input type="number" name="grade1_{{.ID}}" min="0" max="10" value="{{.Grade1}}" required></td>
+                    <td><input type="number" name="grade2_{{.ID}}" min="0" max="10" value="{{.Grade2}}" required></td>
+                    <td><input type="number" name="grade3_{{.ID}}" min="0" max="10" value="{{.Grade3}}" required></td>
+                    <td><input type="number" name="grade4_{{.ID}}" min="0" max="10" value="{{.Grade4}}" required></td>
+                    <td><input type="checkbox" name="social_work_{{.ID}}" {{if .SocialWork}}checked{{end}}></td>
+                    <td><strong>{{formatRub .ScholarshipCop}}</strong></td>
+                    <td>
+                        <button type="submit" formaction="/admin/delete" name="id" value="{{.ID}}">Удалить</button>
+                    </td>
+                </tr>
+                {{else}}
+                <tr>
+                    <td colspan="15">Студентов пока нет.</td>
+                </tr>
+                {{end}}
+            </tbody>
+        </table>
+    </form>
+
+    <!-- Пагинация -->
+    <div class="pagination">
+        <p>
+            {{if gt .CurrentPage 1}}
+            <a href="/admin?page={{sub .CurrentPage 1}}&sort={{.SortBy}}&order={{.Order}}">Назад</a>
+            {{end}}
+            Страница {{.CurrentPage}} из {{.TotalPages}}
+            {{if lt .CurrentPage .TotalPages}}
+            <a href="/admin?page={{add .CurrentPage 1}}&sort={{.SortBy}}&order={{.Order}}">Вперед</a>
+            {{end}}
+        </p>
+
+    </div>
+
+    <!-- Блок управления учетными записями администраторов -->
+    <div class="box" style="margin-top: 24px;">
+        <strong>Управление администраторами:</strong>
+        <div class="admin-manage" style="margin-top: 10px;">
+            <form action="/admin/users" method="POST">
+                <input type="hidden" name="page" value="{{.CurrentPage}}">
+                <input type="hidden" name="action" value="create">
+                Новый логин: <input type="text" name="username" style="width: 120px;" required>
+                Пароль: <input type="password" name="password" style="width: 120px;" required>
+                <button class="btn" type="submit">Добавить админа</button>
+            </form>
+
+            <form action="/admin/users" method="POST">
+                <input type="hidden" name="page" value="{{.CurrentPage}}">
+                <input type="hidden" name="action" value="delete">
+                Логин для удаления: <input type="text" name="username" style="width: 120px;" required>
+                <button class="btn btn-del" type="submit" style="padding: 6px 12px; font-size: 14px;">Удалить
+                    админа</button>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>
